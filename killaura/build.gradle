@@ -1,0 +1,42 @@
+plugins {
+    id 'fabric-loom' version '1.9-SNAPSHOT'
+}
+
+version = '1.0.0'
+group = 'pl.killaura'
+
+base { archivesName = 'killaura' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:1.21.4"
+    mappings "net.fabricmc:yarn:1.21.4+build.8:v2"
+    modImplementation "net.fabricmc:fabric-loader:0.16.10"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.119.4+1.21.4"
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+
+// ---- Auto-kopiowanie .jar po buildzie ----
+// Domyslnie: folder mods w .minecraft. Mozna zmienic w gradle.properties: modsDir=C:/sciezka/do/folderu
+def os = System.getProperty('os.name').toLowerCase()
+def defaultModsDir = os.contains('win') ? "${System.getenv('APPDATA')}/.minecraft/mods"
+        : os.contains('mac') ? "${System.getProperty('user.home')}/Library/Application Support/minecraft/mods"
+        : "${System.getProperty('user.home')}/.minecraft/mods"
+def targetDir = project.hasProperty('modsDir') ? project.property('modsDir') : defaultModsDir
+
+tasks.register('deployJar', Copy) {
+    dependsOn tasks.named('remapJar')
+    from tasks.named('remapJar').flatMap { it.archiveFile }
+    into targetDir
+    doLast { println "JAR skopiowany do: ${targetDir}" }
+}
+
+tasks.named('build') { finalizedBy tasks.named('deployJar') }

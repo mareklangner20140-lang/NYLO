@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "killaura",
+  "version": "1.0.0",
+  "name": "NYLO",
+  "description": "NYLO client: ClickGUI, KillAura, AutoTrap, ChinaHat.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["pl.killaura.KillAuraMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "java": ">=21",
+    "minecraft": "~1.21.4",
+    "fabric-api": "*"
+  }
+}
